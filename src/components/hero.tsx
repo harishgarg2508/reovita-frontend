@@ -12,7 +12,14 @@ const HeroScene = dynamic(() => import("./hero-scene"), { ssr: false });
 const LINKS = {
   getStarted: "#get-started",
   getApp: "#get-app",
+  appStore: "#app-store",
+  playStore: "#google-play",
 };
+
+const STORES = [
+  { href: LINKS.appStore, kicker: "Download on the", name: "App Store", Icon: AppleIcon },
+  { href: LINKS.playStore, kicker: "Get it on", name: "Google Play", Icon: GooglePlayIcon },
+];
 const STORY_VIDEO_SRC: string | null = null;
 
 // Each link scrolls to a section of this page.
@@ -236,6 +243,27 @@ export function Hero() {
             Watch Our Story
           </button>
         </div>
+
+        {/* Store badges: tells visitors at a glance there is an iPhone and an Android app. */}
+        <div
+          className="animate-fade-up pointer-events-auto mt-8 flex flex-wrap items-center gap-3"
+          style={{ animationDelay: "900ms" }}
+        >
+          {STORES.map(({ href, kicker, name, Icon }) => (
+            <Link
+              key={name}
+              href={href}
+              aria-label={`${kicker} ${name}`}
+              className="inline-flex items-center gap-2.5 rounded-xl bg-[#111111] py-2 pr-4 pl-3 text-white shadow-[0_10px_24px_-14px_rgba(20,10,60,0.7)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#2a2a2a]"
+            >
+              <Icon className="h-6 w-6" />
+              <span className="leading-none">
+                <span className="block text-[0.62rem] text-white/70">{kicker}</span>
+                <span className="mt-0.5 block text-[1.05rem] font-semibold tracking-tight">{name}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
 
       <StoryDialog ref={storyRef} />
@@ -302,6 +330,25 @@ function SearchIcon({ className }: IconProps) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" className={className} aria-hidden>
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-4-4" />
+    </svg>
+  );
+}
+
+function AppleIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.9 1.15 9.15.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.39-3.67ZM14.1 5.85c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.09 1.75-.96 2.79 1.02.08 2.05-.51 2.68-1.27Z" />
+    </svg>
+  );
+}
+
+function GooglePlayIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <path d="M3.6 2.3 13.4 12l-9.8 9.7c-.35-.2-.6-.6-.6-1.1V3.4c0-.5.25-.9.6-1.1Z" fill="#00d7fe" />
+      <path d="m16.6 8.8-3.2 3.2-9.8-9.7c.3-.2.75-.2 1.15 0l11.85 6.5Z" fill="#00f076" />
+      <path d="m16.6 15.2-11.85 6.5c-.4.2-.85.2-1.15 0l9.8-9.7 3.2 3.2Z" fill="#ff3a44" />
+      <path d="m20.4 10.7-3.8-1.9-3.2 3.2 3.2 3.2 3.8-1.9c.95-.5.95-2.1 0-2.6Z" fill="#ffd400" />
     </svg>
   );
 }
