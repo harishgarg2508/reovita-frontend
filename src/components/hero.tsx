@@ -15,12 +15,12 @@ const LINKS = {
 };
 const STORY_VIDEO_SRC: string | null = null;
 
+// Each link scrolls to a section of this page.
 const nav = [
   { label: "Home", href: "/", active: true },
   { label: "Features", href: "#features" },
-  { label: "For Patients", href: "#patients" },
-  { label: "For Doctors", href: "#doctors" },
-  { label: "About", href: "#about" },
+  { label: "How it Works", href: "#how-it-works" },
+  { label: "Contact", href: "#contact" },
 ];
 
 const headline = ["Don't", "Just", "Track."];

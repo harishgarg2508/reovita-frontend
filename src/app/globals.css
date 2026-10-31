@@ -178,3 +178,24 @@ body {
     stroke-dashoffset: 72;
   }
 }
+
+/* How it works: the scan line sweeping the report in the upload screen. */
+.scan-line {
+  animation: scan 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+@keyframes scan {
+  from {
+    top: 12%;
+  }
+  to {
+    top: 84%;
+  }
+}
+
+/* In-page nav links glide to their section. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
