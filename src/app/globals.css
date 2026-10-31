@@ -1,54 +1,102 @@
 @import "tailwindcss";
 
 :root {
-  --background: #07090a;
-  --foreground: #ecefe9;
+  color-scheme: only light;
+  --background: #ffffff;
+  --foreground: #171717;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-instrument-serif);
+  --color-ink: #171717;
+  --color-lavender: #cbb3e8;
+  --color-chartreuse: #d4ff3f;
+  --color-violet: #7545ed;
+  --font-sans: var(--font-jakarta);
 
-  --animate-drift: drift 18s ease-in-out infinite alternate;
-  --animate-drift-slow: drift 26s ease-in-out infinite alternate-reverse;
-  --animate-rise: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-beat: beat 2.4s ease-in-out infinite;
+  --animate-word: word 1.05s cubic-bezier(0.2, 0.8, 0.15, 1) both;
+  --animate-fade-up: fade-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-down: fade-down 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
-  @keyframes drift {
-    0% {
-      transform: translate3d(0, 0, 0) scale(1);
+  @keyframes word {
+    from {
+      transform: translateY(108%) rotate(4deg);
     }
-    100% {
-      transform: translate3d(6%, -8%, 0) scale(1.15);
+    to {
+      transform: none;
     }
   }
 
-  @keyframes rise {
+  @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(18px);
-      filter: blur(6px);
+      transform: translateY(16px);
     }
     to {
       opacity: 1;
       transform: none;
-      filter: none;
     }
   }
 
-  @keyframes beat {
-    0%,
-    100% {
-      transform: scale(1);
-      opacity: 0.6;
-    }
-    50% {
-      transform: scale(2.4);
+  @keyframes fade-down {
+    from {
       opacity: 0;
+      transform: translateY(-12px);
     }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* The rotating headline word: a single sheen passes through the violet during the entrance, then it rests. */
+.accent-word {
+  color: var(--color-violet);
+  background-image: linear-gradient(
+    105deg,
+    var(--color-violet) 0%,
+    var(--color-violet) 40%,
+    #c9b6ff 50%,
+    var(--color-violet) 60%,
+    var(--color-violet) 100%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: dna-sheen 1.6s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+@keyframes dna-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+.story-dialog[open] {
+  animation: dialog-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.story-dialog[open]::backdrop {
+  animation: backdrop-in 0.35s ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
   }
 }
 
