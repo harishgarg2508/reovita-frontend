@@ -89,6 +89,8 @@ export function Hero() {
       {/* 3D scene */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <HeroScene eventSource={sectionRef} />
+        {/* Fades the bottom of the scene into the Features background, so the two sections flow into each other. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-[linear-gradient(180deg,rgba(251,250,255,0)_0%,rgba(251,250,255,0.55)_45%,rgba(251,250,255,0.9)_75%,#fbfaff_100%)]" />
         {/* Shallow depth of field: the foreground plant in the bottom-left corner melts into a soft white haze. */}
         <div className="pointer-events-none absolute bottom-0 left-0 hidden h-[60%] w-[34%] bg-[radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.28)_0%,rgba(255,255,255,0.08)_45%,transparent_70%)] backdrop-blur-[4px] [mask-image:radial-gradient(ellipse_at_bottom_left,black_30%,transparent_72%)] md:block" />
         {/* On narrow screens the copy sits over the scene, so fade the scene out behind it in the background colour. */}
