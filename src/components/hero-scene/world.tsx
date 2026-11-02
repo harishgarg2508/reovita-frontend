@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { clamp01, easeOutCubic, type SceneMotion } from "./motion";
+import { useQuality } from "./quality";
 
 export const FLOOR_Y = -4.5;
 const TAU = Math.PI * 2;
@@ -34,6 +35,53 @@ export function rampAt(s: number) {
 function rampReveal(time: number, reducedMotion: boolean) {
   if (reducedMotion) return 1;
   return easeOutCubic(clamp01((time - RAMP.revealStart) / RAMP.revealDuration));
+}
+
+/* ------------------------------------------------------------ Surfaces */
+
+type GlossProps = {
+  roughness: number;
+  clearcoat: number;
+  clearcoatRoughness?: number;
+  emissiveIntensity?: number;
+};
+
+/** Glossy white plastic. At lower quality the clearcoat layer, a second reflection per pixel, is left out. */
+function Gloss({ clearcoat, clearcoatRoughness, emissiveIntensity = 0, roughness }: GlossProps) {
+  const quality = useQuality();
+  return quality.clearcoat ? (
+    <meshPhysicalMaterial
+      color="#ffffff"
+      emissive="#ffffff"
+      emissiveIntensity={emissiveIntensity}
+      roughness={roughness}
+      clearcoat={clearcoat}
+      clearcoatRoughness={clearcoatRoughness}
+    />
+  ) : (
+    <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={emissiveIntensity} roughness={roughness} />
+  );
+}
+
+/** The floor: a soft mirror, or plain gloss where the extra reflection render costs too much. */
+function FloorMaterial() {
+  const { reflector } = useQuality();
+  if (!reflector) return <meshStandardMaterial color="#ffffff" roughness={0.35} metalness={0.05} />;
+  return (
+    <MeshReflectorMaterial
+      color="#ffffff"
+      roughness={0.5}
+      metalness={0.05}
+      mirror={0.65}
+      mixBlur={1}
+      mixStrength={0.6}
+      blur={reflector.blur}
+      resolution={reflector.resolution}
+      depthScale={0.6}
+      minDepthThreshold={0.6}
+      maxDepthThreshold={1.2}
+    />
+  );
 }
 
 /* ---------------------------------------------------------------- Disc */
@@ -83,7 +131,7 @@ function Pedestal() {
         <group key={tier.radius}>
           <mesh position-y={tier.height / 2} castShadow receiveShadow>
             <cylinderGeometry args={[tier.radius, tier.radius, tier.height, 128]} />
-            <meshPhysicalMaterial color="#ffffff" roughness={0.18} clearcoat={0.6} clearcoatRoughness={0.15} />
+            <Gloss roughness={0.18} clearcoat={0.6} clearcoatRoughness={0.15} />
           </mesh>
           <mesh rotation-x={Math.PI / 2} position-y={tier.height}>
             <torusGeometry args={[tier.radius - 0.03, 0.03, 8, 160]} />
@@ -102,7 +150,7 @@ function Pedestal() {
  * mounted on a curved backdrop behind the walls so sky and water fill the doorways with real parallax.
  */
 const SCENERY = {
-  url: "/hero/lakeside-band.jpg",
+  url: "/hero/lakeside-band.webp",
   radius: 48,
   arc: (198 / 360) * Math.PI * 2,
   /** Height / width of the 198° slice. */
@@ -207,6 +255,7 @@ function usePanelPlacements() {
 }
 
 function Room() {
+  const quality = useQuality();
   const panels = usePanelPlacements();
   const geometry = useMemo(() => {
     const haze = new THREE.ShapeGeometry(new THREE.Shape(doorPath(DOOR.width, DOOR.spring).getPoints(48)));
@@ -218,24 +267,12 @@ function Room() {
     <group position-y={FLOOR_Y}>
       <mesh rotation-x={-Math.PI / 2} position-z={ROOM.centerZ} receiveShadow>
         <circleGeometry args={[ROOM.radius + 0.5, 128]} />
-        <MeshReflectorMaterial
-          color="#ffffff"
-          roughness={0.5}
-          metalness={0.05}
-          mirror={0.65}
-          mixBlur={1}
-          mixStrength={0.6}
-          blur={[400, 120]}
-          resolution={512}
-          depthScale={0.6}
-          minDepthThreshold={0.6}
-          maxDepthThreshold={1.2}
-        />
+        <FloorMaterial />
       </mesh>
       {panels.map(({ position, rotationY }, i) => (
         <group key={i} position={position} rotation-y={rotationY}>
           <mesh geometry={SOLID_PANELS.has(i) ? geometry.solid : geometry.door} receiveShadow>
-            <meshPhysicalMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.75} roughness={0.28} clearcoat={0.8} clearcoatRoughness={0.12} />
+            <Gloss emissiveIntensity={0.75} roughness={0.28} clearcoat={0.8} clearcoatRoughness={0.12} />
           </mesh>
           {!SOLID_PANELS.has(i) && (
             <>
@@ -250,7 +287,7 @@ function Room() {
           )}
         </group>
       ))}
-      <ContactShadows position-y={0.02} scale={16} blur={2.2} far={6} opacity={0.55} resolution={1024} color="#3c3c48" />
+      <ContactShadows position-y={0.02} scale={16} blur={2.2} far={6} opacity={0.55} resolution={quality.contactShadowResolution} color="#3c3c48" />
     </group>
   );
 }
@@ -259,8 +296,8 @@ function Room() {
 
 type PlantModel = "fern" | "calathea";
 const PLANT_URLS: Record<PlantModel, string> = {
-  fern: "/hero/plants/fern_02/fern_02_1k.gltf",
-  calathea: "/hero/plants/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf",
+  fern: "/hero/plants/fern_02/fern_02_512.gltf",
+  calathea: "/hero/plants/calathea_orbifolia_01/calathea_orbifolia_01_512.gltf",
 };
 
 /** Each Poly Haven file holds several variants side by side; split them out and centre each one. */
@@ -331,11 +368,11 @@ function Planters() {
           {planter.shape === "round" ? (
             <mesh position-y={0.4} receiveShadow castShadow>
               <cylinderGeometry args={[planter.size, planter.size * 0.92, 0.8, 64]} />
-              <meshPhysicalMaterial color="#ffffff" roughness={0.3} clearcoat={0.6} />
+              <Gloss roughness={0.3} clearcoat={0.6} />
             </mesh>
           ) : (
             <RoundedBox args={[4.4, 0.6, 1.2]} radius={0.12} position-y={0.3} receiveShadow>
-              <meshPhysicalMaterial color="#ffffff" roughness={0.3} clearcoat={0.6} />
+              <Gloss roughness={0.3} clearcoat={0.6} />
             </RoundedBox>
           )}
           {planter.plants.map((spec, j) => (
@@ -456,6 +493,7 @@ function SpiralRamp({ motion }: { motion: React.RefObject<SceneMotion> }) {
 export function Backdrop() {
   // On narrow screens the plants would sit behind the copy, so skip them (and their download).
   const wide = useThree((state) => state.size.width / state.size.height > 1.15);
+  const quality = useQuality();
 
   return (
     <>
@@ -465,7 +503,7 @@ export function Backdrop() {
       {/* Photographic assets stream in after the rest of the scene is up. */}
       <Suspense fallback={null}>
         {SHOW_SCENERY && <Scenery />}
-        {wide && <Planters />}
+        {wide && quality.plants && <Planters />}
       </Suspense>
     </>
   );

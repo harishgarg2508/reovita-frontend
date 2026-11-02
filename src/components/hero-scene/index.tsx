@@ -3,11 +3,12 @@
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import * as THREE from "three";
 import { DnaHelix } from "./dna-helix";
 import { clamp01, easeOutCubic, SceneMotion } from "./motion";
 import { FeatureBalls } from "./feature-balls";
+import { detectQuality, lowerQuality, QUALITY, QualityContext, useQuality, type Quality } from "./quality";
 import { Backdrop, HelixSurroundings } from "./world";
 
 const INTRO_DURATION = 3.4;
@@ -62,16 +63,18 @@ function CameraRig({ motion }: { motion: RefObject<SceneMotion> }) {
 }
 
 function Lighting() {
+  const { shadowMapSize } = useQuality();
   return (
     <>
       <ambientLight intensity={0.2} color="#ffffff" />
-      {/* Key: soft, warm, and the only shadow caster. */}
+      {/* Key: soft, warm, and the only shadow caster. Remounted when the shadow map size changes. */}
       <directionalLight
-        castShadow
+        key={shadowMapSize}
+        castShadow={shadowMapSize > 0}
         position={[5, 22, 7]}
         intensity={1.5}
         color="#ffffff"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[shadowMapSize, shadowMapSize]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.03}
       >
@@ -91,24 +94,81 @@ function Lighting() {
   );
 }
 
+/**
+ * Compiles every shader before the first frame is shown. Without this, compilation happens during the
+ * intro and a slow machine stutters through it; with it, the intro starts only once it can play smoothly.
+ */
+function Warmup({ onReady }: { onReady: (ready: true) => void }) {
+  const { gl, scene, camera, invalidate } = useThree();
+  const frameloop = useThree((state) => state.frameloop);
+  useEffect(() => {
+    let active = true;
+    gl.compileAsync(scene, camera)
+      .catch(() => {})
+      .finally(() => active && onReady(true));
+    return () => {
+      active = false;
+    };
+  }, [gl, scene, camera, onReady]);
+  // On-demand rendering (reduced motion, software rendering) draws nothing until asked to.
+  useEffect(() => invalidate(), [frameloop, invalidate]);
+  return null;
+}
+
+/** If WebGL fails anyway (driver crash, context refused), the hero keeps its copy on a plain background. */
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 export default function HeroScene({ eventSource }: { eventSource: RefObject<HTMLElement | null> }) {
+  // This module only ever loads in the browser, so the device can be inspected during the first render.
+  const [detected] = useState(detectQuality);
+  if (!detected) return null;
+  return (
+    <SceneBoundary>
+      <LiveScene eventSource={eventSource} initialQuality={detected.quality} slowNetwork={detected.slowNetwork} />
+    </SceneBoundary>
+  );
+}
+
+function LiveScene({
+  eventSource,
+  initialQuality,
+  slowNetwork,
+}: {
+  eventSource: RefObject<HTMLElement | null>;
+  initialQuality: Quality;
+  slowNetwork: boolean;
+}) {
   const motion = useRef(new SceneMotion());
   const container = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [ready, setReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [dpr, setDpr] = useState(2);
+  // Starts from the device guess, then steps down (never up) while the measured frame rate stays low.
+  const [quality, setQuality] = useState(initialQuality);
+  const still = quality === "still";
+  const base = QUALITY[quality];
+  // On a slow or metered connection, skip the optional plant downloads.
+  const settings = slowNetwork && base.plants ? { ...base, plants: false } : base;
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
-      motion.current.setReducedMotion(query.matches);
-      setReducedMotion(query.matches);
+      // Software rendering is drawn settled, exactly like the reduced-motion version.
+      motion.current.setReducedMotion(query.matches || still);
+      setReducedMotion(query.matches || still);
     };
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
-  }, []);
+  }, [still]);
 
   // Stop rendering entirely while the hero is scrolled out of view.
   useEffect(() => {
@@ -121,33 +181,38 @@ export default function HeroScene({ eventSource }: { eventSource: RefObject<HTML
     return () => observer.disconnect();
   }, []);
 
-  const frameloop = !visible ? "never" : reducedMotion ? "demand" : "always";
+  // Nothing is drawn until the shaders are compiled; switching on then also starts the intro clock at zero.
+  const frameloop = !ready || !visible ? "never" : reducedMotion ? "demand" : "always";
 
   return (
     <div
       ref={container}
+      data-hero-quality={quality}
+      data-hero-lite={quality === "low" || still ? "" : undefined}
       className={`absolute inset-0 transition-opacity duration-1000 ease-out ${ready ? "opacity-100" : "opacity-0"}`}
     >
       <Canvas
         eventSource={eventSource as RefObject<HTMLElement>}
         eventPrefix="client"
         frameloop={frameloop}
-        dpr={[1, dpr]}
+        dpr={[1, settings.dpr]}
         flat
         shadows="soft"
         camera={{ position: [0, -3, 24], fov: 34, near: 0.1, far: 300 }}
         gl={{ alpha: true, antialias: false, powerPreference: "high-performance", stencil: false }}
-        onCreated={() => setReady(true)}
       >
-        <PerformanceMonitor onDecline={() => setDpr(1.5)} onIncline={() => setDpr(2)} />
-        {/* Far-only fog: blends the floor into the backdrop without touching the subject. */}
-        <fog attach="fog" args={["#ffffff", 60, 170]} />
-        <Lighting />
-        <CameraRig motion={motion} />
-        <Stage motion={motion} />
-        <EffectComposer multisampling={4}>
-          <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.1} intensity={0.3} radius={0.4} />
-        </EffectComposer>
+        <QualityContext value={settings}>
+          {frameloop === "always" && <PerformanceMonitor onDecline={() => setQuality(lowerQuality)} />}
+          {/* Far-only fog: blends the floor into the backdrop without touching the subject. */}
+          <fog attach="fog" args={["#ffffff", 60, 170]} />
+          <Lighting />
+          <CameraRig motion={motion} />
+          <Stage motion={motion} />
+          <EffectComposer multisampling={settings.multisampling}>
+            {settings.bloom && <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.1} intensity={0.3} radius={0.4} />}
+          </EffectComposer>
+          <Warmup onReady={setReady} />
+        </QualityContext>
       </Canvas>
     </div>
   );
