@@ -24,8 +24,8 @@ const COLUMNS = [
   {
     title: "Legal",
     links: [
-      { label: "Privacy Policy", href: "#privacy" },
-      { label: "Terms of Use", href: "#terms" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms and Conditions", href: "/terms" },
       { label: "Data & Security", href: "#security" },
     ],
   },
