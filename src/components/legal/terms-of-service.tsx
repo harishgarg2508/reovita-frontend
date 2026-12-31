@@ -4,13 +4,13 @@ export function TermsOfService() {
   return (
     <LegalPage title="Terms and Conditions">
       <p>
-        <strong>App:</strong> Reovita (Android app)
+        <strong>App:</strong> Reovita (Android and iPhone app)
         <br />
         <strong>Operator:</strong> Jinnicore Infotech
         <br />
         <strong>Contact:</strong> info@jinnicore.com
         <br />
-        <strong>Last updated:</strong> 25 December 2026
+        <strong>Last updated:</strong> 31 December 2026
       </p>
 
       <LegalSection title="1. Agreeing to these terms">
@@ -39,9 +39,10 @@ export function TermsOfService() {
       <LegalSection title="3. Your account">
         <LegalList
           items={[
-            "You sign in with your Google account.",
+            "You sign in with your Google account or with Apple.",
             "You are responsible for keeping your sign-in secure and for all activity on your account.",
-            "You can deactivate your account in the app (Profile, then Account and Danger Zone). Deactivating hides your account and health data. You can recover it by signing in and choosing Recover.",
+            "You can delete your account in the app (Profile, then Account and Danger Zone). You are signed out straight away, and your account and health data are hidden.",
+            "Your account, health data and reports are permanently deleted after 30 days. Until then you can recover them: sign in again and choose Recover. After 30 days they cannot be recovered.",
           ]}
         />
       </LegalSection>
@@ -73,29 +74,38 @@ export function TermsOfService() {
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Free tier and advertising">
-        <LegalList
-          items={[
-            "Reovita is free to use.",
-            <>
-              The free tier contains advertisements. Advertisements never appear on health screens, and your health information is
-              never used for, or shared with, advertisers.
-            </>,
-          ]}
-        />
-      </LegalSection>
-
-      <LegalSection title="8. Groups, challenges and friends">
+      <LegalSection title="7. Groups, challenges and friends">
         <LegalList
           items={[
             "Groups, challenges and friend features let you share your display name, avatar and step counts with other members of the group.",
-            "You must not harass other people, post offensive content, or use the features to share anyone else's health information without their permission.",
             "You can leave a group at any time.",
+          ]}
+        />
+        <p>
+          <strong>We do not tolerate offensive content or abusive people.</strong> This covers everything other people can see,
+          including usernames, display names, and the names of pods and journeys. You must not:
+        </p>
+        <LegalList
+          items={[
+            "use names or content that are rude, hateful, sexual, threatening or otherwise offensive;",
+            "harass, bully or threaten anyone, or pretend to be someone else;",
+            "send spam;",
+            "share anyone else's private or health information without their permission.",
+          ]}
+        />
+        <p>How we deal with it:</p>
+        <LegalList
+          items={[
+            "The app checks names and refuses offensive ones. No filter catches everything, so please report what it misses.",
+            "You can report a person, pod or journey, and block a person, in the app. What you report or block is hidden from you. If our team approves a report about a pod or journey, it is removed for everyone.",
+            "Our team reviews reports. We may reset a name, hide a pod or journey for everyone in it, or stop a person from using these features. We may also end the account of someone who breaks these terms.",
+            "We do not tell anyone who reported them. If we hide your pod or journey, we send you a notification with the reasons.",
+            "If you think we made a mistake, or want to report something by email, write to info@jinnicore.com.",
           ]}
         />
       </LegalSection>
 
-      <LegalSection title="9. Acceptable use">
+      <LegalSection title="8. Acceptable use">
         <p>You must not:</p>
         <LegalList
           items={[
@@ -107,28 +117,28 @@ export function TermsOfService() {
         />
       </LegalSection>
 
-      <LegalSection title="10. Intellectual property">
+      <LegalSection title="9. Intellectual property">
         <p>
           Reovita, its name, logo, design and software belong to Jinnicore Infotech or its licensors. You may use the app for your
           own personal use only. You may not copy or resell it.
         </p>
       </LegalSection>
 
-      <LegalSection title="11. Third-party services">
+      <LegalSection title="10. Third-party services">
         <p>
-          Reovita relies on third-party services, including Google sign-in, cloud storage and AI service
+          Reovita relies on third-party services, including Google and Apple sign-in, cloud storage and AI service
           providers. Their own terms also apply to their services. See the Privacy Policy for details.
         </p>
       </LegalSection>
 
-      <LegalSection title="12. Availability">
+      <LegalSection title="11. Availability">
         <p>
           Reovita is provided as available. We may change, pause or remove features. We will try to give notice of significant
           changes.
         </p>
       </LegalSection>
 
-      <LegalSection title="13. Limitation of liability">
+      <LegalSection title="12. Limitation of liability">
         <p>
           To the extent the law allows, Reovita is provided without warranties. Jinnicore Infotech is not liable for indirect or
           consequential loss, or for decisions you make based on information in the app. Nothing in these terms limits liability
@@ -136,21 +146,21 @@ export function TermsOfService() {
         </p>
       </LegalSection>
 
-      <LegalSection title="14. Ending these terms">
+      <LegalSection title="13. Ending these terms">
         <p>
-          You can stop using Reovita at any time and deactivate your account. We may suspend or end access if you break these
-          terms.
+          You can stop using Reovita and delete your account at any time (see section 3). We may suspend or end access if you
+          break these terms.
         </p>
       </LegalSection>
 
-      <LegalSection title="15. Changes to these terms">
+      <LegalSection title="14. Changes to these terms">
         <p>
           We may update these terms. If a change is significant, we will tell you in the app and ask you to agree again where the
           law requires it.
         </p>
       </LegalSection>
 
-      <LegalSection title="16. Contact">
+      <LegalSection title="15. Contact">
         <p>
           Jinnicore Infotech, Ashtha Buoyancy, Dattapada Road, Borivali East, Mumbai 400066, info@jinnicore.com.
         </p>
