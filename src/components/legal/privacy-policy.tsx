@@ -4,13 +4,13 @@ export function PrivacyPolicy() {
   return (
     <LegalPage title="Privacy Policy">
       <p>
-        <strong>App:</strong> Reovita (Android app)
+        <strong>App:</strong> Reovita (Android and iPhone app)
         <br />
         <strong>Operator:</strong> Jinnicore Infotech
         <br />
         <strong>Contact:</strong> info@jinnicore.com
         <br />
-        <strong>Last updated:</strong> 25 December 2026
+        <strong>Last updated:</strong> 31 December 2026
       </p>
 
       <LegalSection title="1. What Reovita is">
@@ -25,8 +25,8 @@ export function PrivacyPolicy() {
         <LegalSubheading>Account</LegalSubheading>
         <LegalList
           items={[
-            "Your Google sign-in identity, used to log you in.",
-            "A display name and profile picture, taken from your Google account. These show in your greeting and, when you join a group, to the people in that group.",
+            "Your Google or Apple sign-in identity, used to log you in.",
+            "A display name and profile picture, taken from your Google account. With Apple, we receive your name and email address only as you choose to share them; Apple lets you hide your email address, and does not give us a picture. Your name and picture show in your greeting and, when you join a group, to the people in that group.",
           ]}
         />
         <LegalSubheading>Health information you enter</LegalSubheading>
@@ -53,10 +53,11 @@ export function PrivacyPolicy() {
             "Friend requests, group membership, and challenge check-ins, which show your display name, avatar and step counts to the people in the same group.",
           ]}
         />
-        <LegalSubheading>Location</LegalSubheading>
+        <LegalSubheading>Reports and blocks</LegalSubheading>
         <LegalList
           items={[
-            "Used only for the daily environmental briefing, and only with your consent. If you refuse, you can enter your city by hand.",
+            "When you report a person, pod or journey: who sent the report, who or what it is about, the name shown at the time, the reason you choose, anything you write, and the status of the report.",
+            "The people you block.",
           ]}
         />
         <LegalSubheading>Device and technical data</LegalSubheading>
@@ -71,7 +72,6 @@ export function PrivacyPolicy() {
           items={[
             "Camera: to photograph lab reports, meals and fridge contents, and to read QR codes (for example, to connect a family member's code). QR scans are not saved.",
             "Step counter: to count steps.",
-            "Location: for the environmental briefing, only with consent.",
             "Notifications: to send alerts.",
             "Photos and files: to choose a report to upload.",
           ]}
@@ -79,9 +79,6 @@ export function PrivacyPolicy() {
         <p>
           Reovita does not use any third-party analytics tools that could collect your health information. Your health data is
           never shared with advertisers.
-        </p>
-        <p>
-          The free tier contains advertisements.
         </p>
       </LegalSection>
 
@@ -93,6 +90,7 @@ export function PrivacyPolicy() {
             "To calculate your health score from your answers and results.",
             "To run groups, challenges and friend features you choose to join.",
             "To send alerts you have allowed.",
+            "To review reports, act on offensive names and abuse, and hide what you report or block.",
             "To keep your account secure, prevent misuse and fix problems.",
           ]}
         />
@@ -101,10 +99,9 @@ export function PrivacyPolicy() {
 
       <LegalSection title="4. Consent">
         <p>
-          Reovita asks for your consent before it stores health data, before it uses location, and before it sends your data to
-          an AI service for reading reports or writing explanations. You can see and change your consents in the app under
-          Permissions and Privacy. If you withdraw consent for AI processing, the features that depend on it stop working. If
-          you withdraw consent for location, the environmental briefing uses your city entered by hand.
+          Reovita asks for your consent before it stores health data, and before it sends your data to an AI service for
+          reading reports or writing explanations. You can see and change your consents in the app under
+          Permissions and Privacy. If you withdraw consent for AI processing, the features that depend on it stop working.
         </p>
       </LegalSection>
 
@@ -114,6 +111,9 @@ export function PrivacyPolicy() {
           items={[
             <>
               <strong>Google:</strong> sign-in and notifications.
+            </>,
+            <>
+              <strong>Apple:</strong> sign-in, if you use Sign in with Apple, and notifications on iPhone.
             </>,
             <>
               <strong>AI service provider</strong> (only with your consent): reads reports and writes explanations, using Google Gemini.
@@ -128,7 +128,8 @@ export function PrivacyPolicy() {
         />
         <p>
           Other people see only what you share in groups and friend features: your display name, avatar and step counts. They
-          never see your health records.
+          never see your health records. Our team can see the reports you send. We never tell the person you report who reported
+          them.
         </p>
         <p>We do not sell or share your health data with advertisers, data brokers or insurers.</p>
       </LegalSection>
@@ -137,11 +138,12 @@ export function PrivacyPolicy() {
         <p>Reovita stores the following for your account:</p>
         <LegalList
           items={[
-            "Your Google account identity, display name and profile picture.",
+            "Your Google or Apple account identity, display name and profile picture.",
             "The health details you enter: profile, medical history, lifestyle and body measurements.",
             "Your uploaded lab reports and the results read from them.",
             "Meal and fridge photos you choose to scan, with the food information read from them.",
             "Your step counts, journey progress, groups and challenges.",
+            "The reports you send and the people you block.",
             "Your notification settings and the details needed to send you alerts.",
           ]}
         />
@@ -150,7 +152,9 @@ export function PrivacyPolicy() {
       <LegalSection title="7. How long we keep it">
         <p>
           We keep your data while your account is active. You can export your data and delete your account in the app (Profile,
-          then Account and Danger Zone). Deleting your account removes your health records, uploaded files and group data.
+          then Account and Danger Zone). When you delete it, you are signed out and your data is hidden. For 30 days you can
+          recover it: sign in again and choose Recover. After 30 days it is permanently deleted. This removes your health records, uploaded files and group data,
+          and the reports and blocks connected to you.
         </p>
       </LegalSection>
 
